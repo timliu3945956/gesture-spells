@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+scikit-learn
+onnx
+onnxruntime
+matplotlib

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gesture Spells: Hand-Sign Recognition in the Browser</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- ONNX Runtime Web (exposes global `ort`) -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Gesture Spells</h1>
+    <p class="sub">Real-time hand-sign recognition running entirely in your browser. Your video never leaves your device.</p>
+  </header>
+
+  <main>
+    <section id="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="gif-layer"></div>
+      <div id="banner"></div>
+      <div id="loading">Loading hand tracker…</div>
+      <button id="start-btn" class="primary big">Start camera</button>
+    </section>
+
+    <aside id="panel">
+      <div class="tabs">
+        <button class="tab active" data-mode="play">Play</button>
+        <button class="tab" data-mode="collect">Collect data</button>
+      </div>
+
+      <div class="hud">
+        <div class="hud-row"><span>Sign</span><strong id="hud-sign">-</strong></div>
+        <div class="hud-row"><span>Confidence</span><strong id="hud-conf">-</strong></div>
+        <div class="hud-row"><span>Sequence</span><strong id="hud-seq">-</strong></div>
+        <div class="hud-row"><span>FPS</span><strong id="hud-fps">-</strong></div>
+        <div class="hud-row"><span>Tracking / classify</span><strong id="hud-ms">-</strong></div>
+      </div>
+
+      <!-- PLAY MODE -->
+      <div id="mode-play" class="mode">
+        <label class="field">Classifier
+          <select id="clf-select">
+            <option value="rules">Rules (baseline, works immediately)</option>
+            <option value="knn">k-NN on your recorded samples</option>
+            <option value="onnx">Trained PyTorch model (ONNX)</option>
+          </select>
+        </label>
+        <p id="clf-status" class="muted"></p>
+
+        <label class="check"><input type="checkbox" id="draw-toggle" checked /> Pinch to draw (circle → portal)</label>
+        <label class="check"><input type="checkbox" id="box-toggle" checked /> Two-hand pinch: blur box</label>
+        <div class="btn-row box-row">
+          <select id="box-mode">
+            <option value="blur">Blur</option>
+            <option value="pixelate">Pixelate</option>
+          </select>
+          <button id="box-clear" title="Shortcut: C">Clear box</button>
+        </div>
+        <label class="check"><input type="checkbox" id="debug-toggle" checked /> Show hand skeleton</label>
+
+        <h3>Spells</h3>
+        <ul id="spell-list" class="spell-list"></ul>
+      </div>
+
+      <!-- COLLECT MODE -->
+      <div id="mode-collect" class="mode hidden">
+        <label class="field">Gesture label
+          <input id="label-input" list="label-presets" value="open_palm" />
+          <datalist id="label-presets"></datalist>
+        </label>
+        <label class="field">Record duration (s)
+          <input id="duration-input" type="number" min="1" max="10" value="3" />
+        </label>
+        <button id="record-btn" class="primary">Record (2s countdown)</button>
+        <p class="muted">Tip: while recording, slowly move, tilt, and vary the distance of your hand. Record a <code>none</code> class of random hand movement so the model can reject non-gestures.</p>
+
+        <h3>Samples</h3>
+        <ul id="count-list" class="count-list"></ul>
+
+        <div class="btn-row">
+          <button id="export-btn">Export JSON</button>
+          <label class="file-btn">Import JSON<input id="import-input" type="file" accept=".json" multiple /></label>
+          <button id="clear-btn" class="danger">Clear</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="muted">
+    MediaPipe Hand Landmarker → normalized 63-D landmark features → classifier → spell sequence engine → canvas effects.
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
